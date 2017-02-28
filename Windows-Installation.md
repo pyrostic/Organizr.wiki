@@ -14,7 +14,7 @@ What this guide will not show you, is how to install other programs into your, h
 *Optional: Private SMTP mail service (I use the private paid email by Namecheap.com)
 
 ### Step 1: Server and Organizr Installation
-1. Download and install [WPN-XM Standard Install](http://wpn-xm.org/downloads.php)to the root of your Hard Drive (ex. C:\WPNXM)
+1. Download and install [WPN-XM Standard Install](http://wpn-xm.org/downloads.php) to the root of your Hard Drive (ex. C:\WPNXM)
 1. Navigate to C:\WPNXM\bin\php
 1. Open\Edit the php.ini file with your favorite text editor (ex. Notepad++) I highly recommend NOT using the stock text editor in Windows.
 1. Remove the ; in front of ";extension=php_pdo_sqlite.dll" to make it "extension=php_pdo_sqlite.dll" (Appx. line 883)
