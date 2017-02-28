@@ -10,7 +10,8 @@ What this guide will not show you, is how to install other programs into your, h
     * Free Examples: [No-IP.com](http://no-ip.com), [Afraid.org](http://afraid.org)
     * Paid Example: [Namecheap.com](http://Namecheap.com)
 *Optional: An SSL certificate - I highly suggest the AdvancedDNS provided by Namecheap.com as part of a private hosting, their verification was quite painless. - Sample NGINX profile is for SSL.
-*Optional: Private SMTP mail service
+
+*Optional: Private SMTP mail service (I use the private paid email by Namecheap.com)
 
 ### Step 1: Server and Organizr Installation
 1. Download and install [WPN-XM Standard Install](http://wpn-xm.org/downloads.php)to the root of your Hard Drive (ex. C:\WPNXM)
