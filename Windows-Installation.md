@@ -34,8 +34,136 @@ The following links were instrumental in creating an SSL cert:
 
 Note: I recommend HTTP verification, and understand that you do need to have access to your domains e-mail in order to fully register your SSL cert.
 
-Step 3: Configure NGINX and start your server
-1.  Navigate to 
+###Step 3: Configure NGINX and start your server
+1.  Navigate to "C:\WPNXM\bin\nginx\conf\domains-enabled" and create a config file (Ex. server.conf)
+    1. This will automatically be called by the stock nginx.conf in the bin folder. Please only create new configs in this folder
+2.  The sample below includes reverse proxies as well as SSL for some popular usenet services, feel free to change the config to suit your needs:
+
+>     #
+>     # HTTPS server
+>     # Addtional notes on how to convert to HTTP config commented
+>     #
+>     # Nginx Server Setup Example
+>     # for SSL with TLS and a few good ciphers
+>     #
+>
+>     server {
+>     listen 443 default_server ssl;  # delete "ssl" and change listen port to "80" from (ex. "443") for non SSL
+>     server_name server.com ;
+>     
+>     ## Root and index files.
+>     root www/server; ## the www/server folder can be named www/whatever  and is the root file for your website located at "C:\WPNXM\www"
+>     index  index.php index.html index.htm;    
+>     
+>     # certs sent to the client in SERVER HELLO are concatenated in ssl_certificate
+>     ssl_certificate      ../../../bin/openssl/certs/SSL-Bundle.crt; # comment this out for no SSL 
+>     ssl_certificate_key  ../../../bin/openssl/certs/unencrypt.key; # comment this out for no SSL 
+>     ssl_session_timeout 5m; # comment this out for no SSL 
+>     ssl_session_cache shared:SSL:50m; # comment this out for no SSL 
+
+
+>     # TLS
+>     ssl_protocols TLSv1.1 TLSv1.2; # comment this out for no SSL 
+>     ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-DSS-AES128-GCM-SHA256:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-DSS-AES128-SHA256:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:DHE-RSA-AES256-SHA:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!3DES:!MD5:!PSK'; # comment this out for no SSL 
+>     ssl_prefer_server_ciphers on; # comment this out for no SSL 
+
+>     # HSTS (required: ngx_http_headers_module) (max-age 6 months)
+>     add_header Strict-Transport-Security max-age=15768000; # comment this out for no SSL 
+
+>     # OCSP Stapling ---
+>     # fetch OCSP records from URL in ssl_certificate and cache them
+>     ssl_stapling on; # comment this out for no SSL 
+>     ssl_stapling_verify on; # comment this out for no SSL 
+
+>     ## verify chain of trust of OCSP response using Root CA and Intermediate certs
+>     ssl_trusted_certificate /WPNXM/bin/openssl/certs/SSL-Bundle.crt; # comment this out for no SSL 
+
+>     # ....
+>         ## If no favicon exists return a 204 (no content error).
+>         location = /favicon.ico {
+>         try_files $uri =204;
+>         log_not_found off;
+>         access_log off;
+>         }
+>         
+>         ## Don't log robots.txt requests.
+>         location = /robots.txt {
+>         allow all;
+>         log_not_found off;
+>         access_log off;
+>         }
+
+>         ##pass the PHP scripts to FastCGI server listening on 127.0.0.1:9100
+>         
+>         location ~ \.php$ {
+>             try_files      $uri =404;
+>             fastcgi_param  HTTPS on; ## comment out this line for no HTTPS
+>             fastcgi_pass   php;
+>             fastcgi_index  index.php;
+>             fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
+>             fastcgi_param  REMOTE_ADDR $http_x_real_ip;
+>             include        fastcgi_params;
+>         }
+>     ###Insert all Reverse Proxies Here###
+>         location /sonarr {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:8989;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }     
+>         location /mylar {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:8090;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }   
+>         location /lazy {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:5299;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }
+>         location /plexpy {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:8181;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }
+>         location /nzbget {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:6722;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }
+>         location /nzbhydra {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:5075;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }
+>         location /ombi {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:3579;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }
+>         location /radarr {
+>         #include C:/WPNXM/bin/nginx/conf/cookie_direct_blocking.conf;
+>             proxy_pass http://127.0.0.1:7878;
+>             proxy_set_header Host $host;
+>             proxy_set_header X-Real-IP $remote_addr;
+>             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+>             }
+>      
+
+>     }
 
 ## Optional: Enable Mail Sending
 
