@@ -17,11 +17,11 @@ What this guide will not show you, is how to install other programs into your, h
 1. Download and install [WPN-XM Standard Install](http://wpn-xm.org/downloads.php) to the root of your Hard Drive (ex. C:\WPNXM)
 1. Navigate to C:\WPNXM\bin\php
 1. Open\Edit the php.ini file with your favorite text editor (ex. Notepad++) I highly recommend NOT using the stock text editor in Windows.
-1. Remove the ; in front of ";extension=php_pdo_sqlite.dll" to make it "extension=php_pdo_sqlite.dll" (Appx. line 883)
-1. Remove the ; in front of "; sqlite3.extension_dir =" and add "ext" to make it "sqlite3.extension_dir = ext"
-1. Establish a project folder within C:\WPNXM\www\"your project name" | (ex. C:\WPNXM\www\organizr)
+    1. Remove the ; in front of ";extension=php_pdo_sqlite.dll" to make it "extension=php_pdo_sqlite.dll" (Appx. line 883)
+    1. Remove the ; in front of "; sqlite3.extension_dir =" and add "ext" to make it "sqlite3.extension_dir = ext"
+    1. Establish a project folder within C:\WPNXM\www\"your project name" | (ex. C:\WPNXM\www\organizr)
 1. Download the latest Master branch from [Organizr's Github](https://github.com/causefx/Organizr)
-1. Extract the inner contents of the Organizer-master.zip you just downloaded (Organizr-master.zip\Organizer-Master\!EXTRACT THIS FILE STRUCTURE!) to your project folder that you created in  in Step 2 (ex. C:\WPNXM\www\organizr)
+1. Extract the inner contents of the Organizer-master.zip you just downloaded (Organizr-master.zip\Organizer-Master\!EXTRACT THIS FILE STRUCTURE!) to your project folder that you created (ex. C:\WPNXM\www\organizr)
 
 ###Step 2: Generate and Verify your SSL certificate for NGINX - I will not be going into detail on this topic
 This can be very confusing if you have never done so before - Google is your friend and so is trial and error
